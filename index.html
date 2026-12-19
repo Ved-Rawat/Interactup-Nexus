@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InteractUp // NEXUS — National Youth Leadership & Innovation Ecosystem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#07070D',
+            surface: '#0E0E1A',
+            cyanGlow: '#00F0FF',
+            violetPulse: '#7B2CBF',
+            amberGold: '#FFB703',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #07070D;
+      color: #F3F4F6;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphic Card with Interactive Spotlight */
+    .glass-card {
+      background: rgba(16, 16, 28, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        450px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(0, 240, 255, 0.11),
+        transparent 45%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .glass-card:hover::before {
+      opacity: 1;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(0, 240, 255, 0.35);
+      box-shadow: 0 12px 40px -10px rgba(0, 240, 255, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* Animated Equalizer Bars */
+    @keyframes wave {
+      0%, 100% { height: 18%; }
+      50% { height: 95%; }
+    }
+    .wave-bar {
+      animation: wave 0.9s ease-in-out infinite;
+    }
+    .wave-paused .wave-bar {
+      animation-play-state: paused;
+      height: 22% !important;
+      transition: height 0.3s ease;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07070D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2033;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00F0FF;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyanGlow selection:text-obsidian">
+
+  <!-- Ambient Background Mesh -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-40 -left-40 w-[32rem] h-[32rem] rounded-full bg-violetPulse/20 blur-[140px]"></div>
+    <div class="absolute top-1/3 -right-40 w-[30rem] h-[30rem] rounded-full bg-cyanGlow/15 blur-[140px]"></div>
+    <div class="absolute bottom-0 left-1/3 w-[28rem] h-[28rem] rounded-full bg-amberGold/10 blur-[150px]"></div>
+  </div>
+
+  <!-- Top Navigation & Command Bar -->
+  <header class="fixed top-0 inset-x-0 z-40 border-b border-white/10 bg-obsidian/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#hero" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyanGlow via-violetPulse to-amberGold p-[1.5px]">
+          <div class="w-full h-full bg-obsidian rounded-[10px] flex items-center justify-center">
+            <span class="font-display font-bold text-cyanGlow text-lg tracking-tighter">IU</span>
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white leading-none">
+            InteractUp <span class="text-cyanGlow font-mono text-xs sm:text-sm">// NEXUS</span>
+          </span>
+          <span class="text-[10px] font-mono text-gray-400 tracking-widest uppercase">National Ecosystem</span>
+        </div>
+      </a>
+
+      <!-- Desktop Links -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-300">
+        <a href="#ecosystem" class="hover:text-cyanGlow transition-colors">Pathways</a>
+        <a href="#voice-lab" class="hover:text-cyanGlow transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyanGlow animate-ping"></span>
+          Voice Lab
+        </a>
+        <a href="#circle-matcher" class="hover:text-cyanGlow transition-colors">Circle Matcher</a>
+        <a href="#arenas" class="hover:text-cyanGlow transition-colors">13 Ecosystems</a>
+        <a href="#committee" class="hover:text-cyanGlow transition-colors">Committee</a>
+        <a href="#chapters" class="hover:text-cyanGlow transition-colors">Chapters & FAQ</a>
+      </nav>
+
+      <!-- Actions: XP Streak Pill, Cmd+K & Join -->
+      <div class="flex items-center gap-2.5">
+        <div id="xpPill" title="Complete Voice Lab drills, Circle Matcher, or Chapter RSVPs to earn Confidence XP" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amberGold/10 border border-amberGold/30 text-xs font-mono text-amberGold">
+          <span>🔥</span>
+          <span id="streakCount">1d</span>
+          <span class="text-white/25">|</span>
+          <span id="xpCount">100 XP</span>
+        </div>
+
+        <button id="openCmdBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-gray-300 transition-all">
+          <svg class="w-3.5 h-3.5 text-cyanGlow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <span class="hidden sm:inline">Quick Jump</span>
+          <kbd class="px-1.5 py-0.5 text-[10px] bg-black/50 border border-white/15 rounded text-gray-400">⌘K</kbd>
+        </button>
+
+        <a href="#join-modal-trigger" onclick="openJoinModal('Nexus National Cohort 2026')" class="px-4 py-2 rounded-xl bg-cyanGlow text-obsidian font-semibold text-xs sm:text-sm hover:bg-cyan-300 transition-all shadow-[0_0_20px_rgba(0,240,255,0.3)]">
+          Join Nexus
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 pt-16">
+
+    <!-- 1. HERO SECTION WITH NEURAL CONSTELLATION CANVAS -->
+    <section id="hero" class="relative min-h-[92vh] flex items-center overflow-hidden border-b border-white/10">
+      <!-- Interactive Canvas -->
+      <canvas id="neuralCanvas" class="absolute inset-0 w-full h-full pointer-events-auto"></canvas>
+      <!-- Subtle Gradient Vignette -->
+      <div class="absolute inset-0 bg-gradient-to-b from-obsidian/30 via-obsidian/55 to-obsidian pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full pointer-events-none">
+        <div class="max-w-3xl pointer-events-auto">
+          <!-- Pill Badge -->
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-cyanGlow/30 backdrop-blur-md mb-6">
+            <span class="w-2 h-2 rounded-full bg-amberGold animate-pulse"></span>
+            <span class="text-xs font-mono text-cyanGlow tracking-wide uppercase">100% Free Global Youth Leadership & Public Speaking Ecosystem</span>
+          </div>
+
+          <!-- Bold Headline -->
+          <h1 class="font-display font-bold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-white leading-[1.08] mb-5">
+            Where <span class="text-transparent bg-clip-text bg-gradient-to-r from-gray-300 via-white to-gray-400">Nervous Talkers</span> Become
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanGlow via-violet-400 to-amberGold">National Leaders.</span>
+          </h1>
+
+          <!-- Core Philosophy Quote -->
+          <p class="font-mono text-xs sm:text-sm text-amberGold/95 mb-4 tracking-wide">
+            “You don't have to be great to start, but you have to start to be great.”
+          </p>
+
+          <!-- Subheadline -->
+          <p class="text-base sm:text-lg text-gray-300 leading-relaxed max-w-2xl mb-8">
+            InteractUp is a 100% free global public speaking, debate, and career acceleration community empowering students across Engineering, Medical, Law, Management, Commerce, Arts &amp; Sciences alongside working professionals and startup founders—uniting 6,000+ active members and 45+ campus chapters across India and beyond.
+          </p>
+
+          <!-- Dual CTAs -->
+          <div class="flex flex-wrap items-center gap-4 mb-12">
+            <a href="#voice-lab" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyanGlow to-cyan-400 text-obsidian font-bold text-sm sm:text-base hover:shadow-[0_0_30px_rgba(0,240,255,0.45)] transition-all flex items-center gap-2.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+              Launch Voice Lab
+            </a>
+            <a href="#arenas" class="px-6 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-sm sm:text-base backdrop-blur-md transition-all flex items-center gap-2">
+              Explore Arenas
+              <svg class="w-4 h-4 text-cyanGlow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+          </div>
+
+          <!-- Live Animated Impact Counters -->
+          <div class="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-white/10 max-w-xl">
+            <div>
+              <div class="font-display font-bold text-2xl sm:text-4xl text-white flex items-baseline">
+                <span class="counter" data-target="6000">0</span><span class="text-cyanGlow">+</span>
+              </div>
+              <p class="text-xs sm:text-sm font-mono text-gray-400 mt-1">Active Youth Members</p>
+            </div>
+            <div>
+              <div class="font-display font-bold text-2xl sm:text-4xl text-white flex items-baseline">
+                <span class="counter" data-target="45">0</span><span class="text-amberGold">+</span>
+              </div>
+              <p class="text-xs sm:text-sm font-mono text-gray-400 mt-1">Partner Campuses</p>
+            </div>
+            <div>
+              <div class="font-display font-bold text-2xl sm:text-4xl text-white flex items-baseline">
+                <span class="counter" data-target="120">0</span><span class="text-violet-400">+</span>
+              </div>
+              <p class="text-xs sm:text-sm font-mono text-gray-400 mt-1">National Simulations</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Canvas Hint -->
+      <div class="hidden lg:flex items-center gap-2 absolute bottom-6 right-8 px-3.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs font-mono text-gray-400 backdrop-blur-md pointer-events-none">
+        <span class="w-2 h-2 rounded-full bg-cyanGlow"></span>
+        Move cursor to energize Pan-India Chapter Nodes
+      </div>
+    </section>
+
+    <!-- 2. ECOSYSTEM VALUE PROPOSITION -->
+    <section id="ecosystem" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-cyanGlow">// The Transformation Engine</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Built to Eliminate Stage Fear & Unlock Leadership</h2>
+        </div>
+        <p class="text-sm text-gray-400 max-w-md">
+          Traditional clubs reward people who are already confident. InteractUp engineers safe, high-energy simulations that turn hesitation into executive presence.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="w-11 h-11 rounded-xl bg-cyanGlow/10 border border-cyanGlow/30 flex items-center justify-center text-cyanGlow mb-5 font-mono font-bold">01</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Zero-Judgment Reps</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Bite-sized 60-second speaking drills, structured rebuttal frameworks, and peer feedback loops designed specifically for first-time speakers.
+          </p>
+        </div>
+        <div class="glass-card rounded-2xl p-6">
+          <div class="w-11 h-11 rounded-xl bg-violetPulse/20 border border-violet-400/30 flex items-center justify-center text-violet-300 mb-5 font-mono font-bold">02</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Real-World Simulations</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Step into high-pressure UN committees, policy war-rooms, and startup pitch boards before you ever face an actual boardroom or recruiter.
+          </p>
+        </div>
+        <div class="glass-card rounded-2xl p-6">
+          <div class="w-11 h-11 rounded-xl bg-amberGold/15 border border-amberGold/30 flex items-center justify-center text-amberGold mb-5 font-mono font-bold">03</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Verified Proof-of-Voice</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Convert your diplomacy awards, hackathon builds, and leadership sprints into a standout LinkedIn and portfolio presence.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE VOICE & CONFIDENCE LAB (SIGNATURE FEATURE) -->
+    <section id="voice-lab" class="py-20 border-y border-white/10 bg-surface/60 reveal">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyanGlow/10 border border-cyanGlow/30 text-cyanGlow font-mono text-xs mb-3">
+              <span>SIGNATURE SIMULATOR</span> • <span>60-SECOND IMPROMPTU ARENA</span>
+            </div>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Voice & Confidence Lab</h2>
+          </div>
+          <p class="text-sm text-gray-400 max-w-lg">
+            Select a high-stakes domain, generate a live prompt, structure your 3-part narrative, and race the 60-second clock to earn an instant Readiness Score.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left Column: Controls, Prompt & Timer -->
+          <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <!-- Category Selector Pills -->
+              <label class="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-3">1. Choose Simulation Track</label>
+              <div id="categoryTabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+                <button data-cat="mun" class="cat-btn active px-3 py-2.5 rounded-xl text-xs font-semibold border border-cyanGlow bg-cyanGlow/15 text-cyanGlow transition-all">
+                  MUN Diplomacy
+                </button>
+                <button data-cat="startup" class="cat-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 transition-all">
+                  Startup Pitch
+                </button>
+                <button data-cat="policy" class="cat-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 transition-all">
+                  Policy War-Room
+                </button>
+                <button data-cat="crisis" class="cat-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 transition-all">
+                  Crisis Leadership
+                </button>
+              </div>
+
+              <!-- Prompt Display Box -->
+              <div class="p-5 rounded-2xl bg-obsidian/90 border border-white/10 mb-6">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span id="promptTag" class="text-[11px] font-mono uppercase tracking-wider text-amberGold">UNSC EMERGENCY BRIEFING</span>
+                  <button id="newPromptBtn" class="text-xs font-mono text-cyanGlow hover:underline flex items-center gap-1">
+                    ↻ Shuffle Prompt
+                  </button>
+                </div>
+                <p id="promptText" class="text-base sm:text-lg font-medium text-white leading-relaxed">
+                  "As India's Youth Envoy at BRICS+, propose a 3-point digital public infrastructure treaty that balances AI innovation with student data sovereignty."
+                </p>
+              </div>
+            </div>
+
+            <!-- Live Equalizer & Timer Controls -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-white/10">
+              <div class="flex items-center gap-4">
+                <div id="timerDisplay" class="font-mono font-bold text-3xl sm:text-4xl text-white tabular-nums w-20">60s</div>
+                <!-- Animated Audio Visualizer -->
+                <div id="waveContainer" class="wave-paused flex items-end gap-1 h-9 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
+                  <span class="wave-bar w-1 bg-cyanGlow rounded-full" style="animation-delay: 0.0s"></span>
+                  <span class="wave-bar w-1 bg-violet-400 rounded-full" style="animation-delay: 0.15s"></span>
+                  <span class="wave-bar w-1 bg-cyanGlow rounded-full" style="animation-delay: 0.3s"></span>
+                  <span class="wave-bar w-1 bg-amberGold rounded-full" style="animation-delay: 0.45s"></span>
+                  <span class="wave-bar w-1 bg-cyanGlow rounded-full" style="animation-delay: 0.2s"></span>
+                  <span class="wave-bar w-1 bg-violet-400 rounded-full" style="animation-delay: 0.35s"></span>
+                  <span class="wave-bar w-1 bg-cyanGlow rounded-full" style="animation-delay: 0.1s"></span>
+                </div>
+                <span id="timerStatus" class="text-xs font-mono text-gray-400 hidden sm:inline">Ready to Speak</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button id="auditoriumToggleBtn" type="button" class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-gray-300 transition-all" title="Toggle synthesized stage applause & room chime">
+                  🎭 Stage Audio: OFF
+                </button>
+                <button id="startTimerBtn" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-cyanGlow text-obsidian font-bold text-xs sm:text-sm hover:bg-cyan-300 transition-all">
+                  Start 60s + Mic
+                </button>
+                <button id="resetTimerBtn" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-mono text-gray-300 transition-all">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Mic Transcript, Filler-Word & WPM Telemetry -->
+            <div class="mt-5 p-4 rounded-2xl bg-obsidian/95 border border-white/10">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span id="micIndicator" class="w-2 h-2 rounded-full bg-gray-500"></span>
+                  <span id="micStatusLabel" class="text-[11px] font-mono uppercase tracking-wider text-gray-400">Live Speech-to-Text &amp; Filler Detector</span>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-mono">
+                  <span class="text-cyanGlow">Pace: <strong id="wpmStat">0</strong> WPM</span>
+                  <span class="text-amberGold">Fillers: <strong id="fillerStat">0</strong></span>
+                </div>
+              </div>
+              <p id="liveTranscript" class="text-xs sm:text-sm text-gray-300 italic min-h-[2.5rem] leading-relaxed">
+                Click "Start 60s + Mic" to transcribe your speech live and detect filler words ("um", "uh", "like", "basically")—or type/paste a practice transcript below to test!
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Column: 3-Part Speech Blueprint & Instant Readiness Scorecard -->
+          <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <label class="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-3">2. Rapid Structure Blueprint</label>
+              <div class="space-y-3 mb-5">
+                <div>
+                  <span class="text-[11px] font-mono text-cyanGlow">01 // OPENING HOOK (10s)</span>
+                  <input id="noteHook" type="text" placeholder="Bold stat, question, or decisive stance..." class="mt-1 w-full px-3.5 py-2 rounded-xl bg-obsidian/90 border border-white/10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-cyanGlow">
+                </div>
+                <div>
+                  <span class="text-[11px] font-mono text-violet-400">02 // CORE ARGUMENT & EVIDENCE (35s)</span>
+                  <textarea id="noteCore" rows="2" placeholder="Two concrete pillars, policy levers, or market metrics..." class="mt-1 w-full px-3.5 py-2 rounded-xl bg-obsidian/90 border border-white/10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-400"></textarea>
+                </div>
+                <div>
+                  <span class="text-[11px] font-mono text-amberGold">03 // CLOSING CALL TO ACTION (15s)</span>
+                  <input id="noteCta" type="text" placeholder="Memorable closing synthesis or ask..." class="mt-1 w-full px-3.5 py-2 rounded-xl bg-obsidian/90 border border-white/10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-amberGold">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <button id="evaluateBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-violetPulse to-indigo-600 hover:from-violet-600 hover:to-indigo-500 text-white font-semibold text-sm border border-violet-400/30 transition-all mb-4">
+                Generate Confidence & Structure Score
+              </button>
+
+              <!-- Dynamic Feedback Card -->
+              <div id="feedbackCard" class="hidden p-4 rounded-2xl bg-obsidian/95 border border-cyanGlow/30">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-gray-400">NEXUS READINESS INDEX</span>
+                  <span id="readinessScore" class="font-display font-bold text-xl text-cyanGlow">92/100</span>
+                </div>
+                <p id="readinessFeedback" class="text-xs text-gray-300 leading-relaxed mb-3"></p>
+                <button type="button" onclick="openBadgeModal()" class="w-full py-2.5 rounded-xl bg-amberGold/15 hover:bg-amberGold hover:text-obsidian border border-amberGold/40 text-amberGold font-mono font-bold text-xs transition-all">
+                  🏅 Mint &amp; Download Verified Speaker Badge →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3B. INTERACTIVE CIRCLE MATCHER QUIZ (FIND YOUR SQUAD) -->
+    <section id="circle-matcher" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 border border-violet-400/25">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-4">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-violet-300">// Personalized Ecosystem Routing</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-1.5">Find Your InteractUp Squad in 30 Seconds</h2>
+          </div>
+          <p class="text-sm text-gray-400 max-w-md">
+            Answer 3 quick prompts to unlock your matched InteractUp pod and a tailored 7-day starter roadmap (+30 XP).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- 3-Question Selector -->
+          <div class="lg:col-span-7 space-y-5">
+            <div>
+              <label class="block text-xs font-mono uppercase text-cyanGlow mb-2">01 // Primary Objective</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="quizQ1">
+                <button type="button" data-val="speaking" class="quiz-opt active px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-cyanGlow bg-cyanGlow/15 text-cyanGlow text-left transition-all">Conquer Stage Fear</button>
+                <button type="button" data-val="career" class="quiz-opt px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 text-left transition-all">Audits, AI &amp; Finance</button>
+                <button type="button" data-val="startup" class="quiz-opt px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 text-left transition-all">Startup &amp; Global MUN</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-mono uppercase text-violet-300 mb-2">02 // Current Stage Comfort Level</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="quizQ2">
+                <button type="button" data-val="beginner" class="quiz-opt active px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-violet-400 bg-violetPulse/25 text-violet-200 text-left transition-all">Hesitant / First-Timer</button>
+                <button type="button" data-val="intermediate" class="quiz-opt px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 text-left transition-all">Comfortable in Small Groups</button>
+                <button type="button" data-val="advanced" class="quiz-opt px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 text-left transition-all">Ready for National Stages</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-mono uppercase text-amberGold mb-2">03 // Preferred Weekend Sprint</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="quizQ3">
+                <button type="button" data-val="circles" class="quiz-opt active px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-amberGold bg-amberGold/15 text-amberGold text-left transition-all">Peer Fluency Circles</button>
+                <button type="button" data-val="projects" class="quiz-opt px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 text-left transition-all">Live Field &amp; Case Sprints</button>
+                <button type="button" data-val="summits" class="quiz-opt px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 text-left transition-all">Debate Clashes &amp; Pitching</button>
+              </div>
+            </div>
+
+            <button type="button" id="matchSquadBtn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyanGlow to-violet-500 text-obsidian font-bold text-xs sm:text-sm hover:shadow-[0_0_25px_rgba(0,240,255,0.35)] transition-all">
+              Match My InteractUp Squad →
+            </button>
+          </div>
+
+          <!-- Dynamic Match Result Card -->
+          <div class="lg:col-span-5 p-6 rounded-2xl bg-obsidian/95 border border-cyanGlow/30">
+            <span id="matchBadge" class="inline-block px-2.5 py-1 rounded-full text-[11px] font-mono bg-cyanGlow/15 text-cyanGlow border border-cyanGlow/30 mb-3">RECOMMENDED POD</span>
+            <h3 id="matchTitle" class="font-display font-bold text-2xl text-white mb-2">Mrs. Shweta Shukla’s Fluency &amp; Connect Circle</h3>
+            <p id="matchDesc" class="text-xs sm:text-sm text-gray-300 leading-relaxed mb-4">
+              A supportive, zero-judgment small-group pod built to dissolve stage anxiety through guided 60-second prompts, peer encouragement, and weekend fluency sprints.
+            </p>
+            <div class="border-t border-white/10 pt-3 mb-5">
+              <p class="text-[11px] font-mono uppercase text-amberGold mb-2">Your 7-Day Starter Roadmap</p>
+              <ul id="matchRoadmap" class="space-y-1.5 text-xs text-gray-300">
+                <li>▸ Day 1–2: Complete two 60s Voice Lab drills with &lt;3 filler words</li>
+                <li>▸ Day 3–5: Join Thursday Connect Circle Wellness &amp; Intro Mixer</li>
+                <li>▸ Day 6–7: Deliver your first 2-minute weekend fluency spotlight</li>
+              </ul>
+            </div>
+            <button type="button" id="matchJoinBtn" onclick="openJoinModal('Matched Squad: Fluency & Connect Circle')" class="w-full py-2.5 rounded-xl bg-cyanGlow text-obsidian font-bold text-xs hover:bg-cyan-300 transition-all">
+              Join Matched Pod Free →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2B. 3 DEVELOPMENT & HAPPINESS PATHWAYS -->
+    <section id="pathways" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-amberGold/15 text-amberGold border border-amberGold/30">TRACK 03 • STARTUPS &amp; BUILDERS</span>
+                <span class="text-xs font-mono text-gray-400">Global Sandbox</span>
+              </div>
+              <h4 class="font-display font-bold text-xl text-white mb-2">Funding, Summits &amp; Global Testing Ground</h4>
+              <p class="text-sm text-gray-400 leading-relaxed mb-5">
+                A zero-barrier launchpad for student founders and early builders to validate MVPs, sharpen investor pitches, and unlock capital pathways.
+              </p>
+              <ul class="space-y-2.5 text-xs text-gray-300 mb-6">
+                <li class="flex items-start gap-2"><span class="text-amberGold">▸</span><span><strong>Blueprint Syndicate:</strong> Business model design, rapid prototyping sprints, and GTM teardowns.</span></li>
+                <li class="flex items-start gap-2"><span class="text-amberGold">▸</span><span><strong>Pitching &amp; VC Pathways:</strong> Live startup summits, demo-day pitch competitions, and angel introductions.</span></li>
+                <li class="flex items-start gap-2"><span class="text-amberGold">▸</span><span><strong>International Testing Ground:</strong> Test products with 6,000+ youth early adopters across global chapters.</span></li>
+              </ul>
+            </div>
+            <button onclick="openJoinModal('Startups & Builders: Global Testing Ground')" class="w-full py-2.5 rounded-xl bg-amberGold/15 hover:bg-amberGold hover:text-obsidian border border-amberGold/30 text-amberGold font-semibold text-xs transition-all">
+              Launch Startup Track →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- 4. EXPANDED INTERACTIVE ARENAS & 13 SPECIALIZED ECOSYSTEMS -->
+    <section id="arenas" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-amberGold">// 13 Specialized Ecosystems</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Explore InteractUp’s Core Arenas &amp; Initiatives</h2>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex flex-wrap gap-2" id="arenaFilters">
+          <button data-filter="all" class="arena-filter active px-3.5 py-1.5 rounded-xl text-xs font-mono bg-cyanGlow text-obsidian font-bold transition-all">All Ecosystems (9)</button>
+          <button data-filter="diplomacy" class="arena-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 hover:border-white/25 transition-all">Speaking &amp; Diplomacy</button>
+          <button data-filter="career" class="arena-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 hover:border-white/25 transition-all">Career &amp; Audits</button>
+          <button data-filter="innovation" class="arena-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 hover:border-white/25 transition-all">Startups &amp; AI</button>
+          <button data-filter="chapters" class="arena-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 hover:border-white/25 transition-all">Wellness &amp; Global</button>
+        </div>
+      </div>
+
+      <!-- Bento Grid -->
+      <div id="arenasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Card 1: Fluency & Weekend Sessions -->
+        <div data-arena="diplomacy" onclick="openArenaModal('fluency')" class="arena-card glass-card rounded-3xl p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-cyanGlow/10 text-cyanGlow border border-cyanGlow/30">01 • FLUENCY &amp; SPEAKING</span>
+              <span class="text-xs font-mono text-gray-400 group-hover:text-cyanGlow transition-colors">Details →</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Fluency &amp; Weekend Sessions</h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5">
+              Weekly certified speaking batches, high-energy impromptu debates, and Mrs. Shweta Shukla’s specialized small-group fluency coaching for rapid vocal clarity.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">Certified Batches</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">Small-Group Coaching</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Live Projects & Corporate Audits -->
+        <div data-arena="career" onclick="openArenaModal('audits')" class="arena-card glass-card rounded-3xl p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-amberGold/15 text-amberGold border border-amberGold/30">02 • CORPORATE AUDITS</span>
+              <span class="text-xs font-mono text-gray-400 group-hover:text-amberGold transition-colors">Details →</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Live Projects &amp; Corporate Audits</h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5">
+              Execute Pan-India Mystery Audits, Fixed Asset Audits, Stock Audits, Market &amp; Youth Research, and Campus Activations across Delhi NCR, Mumbai, Bengaluru, Pune, Kolkata &amp; Tier-2/3 hubs.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">Mystery &amp; Stock Audits</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">Pan-India Field Ops</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Mind Nutrients -->
+        <div data-arena="innovation" onclick="openArenaModal('mindnutrients')" class="arena-card glass-card rounded-3xl p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-violetPulse/25 text-violet-300 border border-violet-400/30">03 • MIND NUTRIENTS</span>
+              <span class="text-xs font-mono text-gray-400 group-hover:text-violet-300 transition-colors">Details →</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Mind Nutrients (Invite-Only)</h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5">
+              Curated, invite-only peer intelligence sessions decoding startup financial valuations, frontier AI updates &amp; tools, and practical business strategy.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">Financial Valuations</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">AI Tools &amp; Strategy</span>
+          </div>
+        </div>
+
+        <!-- Card 4: InspireTalk Leadership & Masterclasses -->
+        <div data-arena="career" onclick="openArenaModal('inspiretalk')" class="arena-card glass-card rounded-3xl p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-amberGold/15 text-amberGold border border-amberGold/30">04 • INSPIRETALK</span>
+              <span class="text-xs font-mono text-gray-400 group-hover:text-amberGold transition-colors">Details →</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">InspireTalk Leadership &amp; Masterclasses</h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5">
+              Direct fireside dialogues and career masterclasses with engineering tech leads, corporate VPs, startup founders, CA/CFA elites, and HR leaders from brands like Volvo India.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">CXO &amp; HR Panels</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">CA / CFA / Tech Leads</span>
+          </div>
+        </div>
+
+        <!-- Card 5: Theatre Group & Stage Expression -->
+        <div data-arena="diplomacy" onclick="openArenaModal('theatre')" class="arena-card glass-card rounded-3xl p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-cyanGlow/10 text-cyanGlow border border-cyanGlow/30">05 • STAGE EXPRESSION</span>
+              <span class="text-xs font-mono text-gray-400 group-hover:text-cyanGlow transition-colors">Details →</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Theatre Group &amp; Stage Expression</h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5">
+              Master stage acting, emotive storytelling, collaborative scriptwriting, and voice modulation to command any auditorium without notes.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">Vocal Projection</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">Scriptwriting &amp; Acting</span>
+          </div>
+        </div>
+
+        <!-- Card 6: Blueprint Syndicate & Start-Up Group -->
+        <div data-arena="innovation" onclick="openArenaModal('innovation')" class="arena-card glass-card rounded-3xl p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-violetPulse/25 text-violet-300 border border-violet-400/30">06 • START-UP SYNDICATE</span>
+              <span class="text-xs font-mono text-gray-400 group-hover:text-violet-300 transition-colors">Details →</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Blueprint Syndicate &amp; Start-Up Group</h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5">
+              Zero-to-one business model design, live hackathon prototyping, VC pathways, and high-stakes demo day pitch arenas for student founders.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">Live Prototyping</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">VC Pitch Arenas</span>
+          </div>
+        </div>
+
+        <!-- Card 7: Connect Circle & InteractUp Social -->
+        <div data-arena="chapters" onclick="openArenaModal('social')" class="arena-card glass-card rounded-3xl p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">07 • WELLNESS &amp; SOCIAL</span>
+              <span class="text-xs font-mono text-gray-400 group-hover:text-emerald-300 transition-colors">Details →</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Connect Circle &amp; InteractUp Social</h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5">
+              Supportive peer mental-wellness mixers paired with grassroots school education drives and community welfare initiatives led by youth chapters.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">Wellness Mixers</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">Grassroots Welfare</span>
+          </div>
+        </div>
+
+        <!-- Card 8: InteractUp International & University Immersion -->
+        <div data-arena="chapters" onclick="openArenaModal('diplomacy')" class="arena-card glass-card rounded-3xl p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">08 • GLOBAL &amp; IMMERSION</span>
+              <span class="text-xs font-mono text-gray-400 group-hover:text-emerald-300 transition-colors">Details →</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">International &amp; University Immersion</h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5">
+              Monthly global youth diplomacy conferences, BRICS+ simulations, and the flagship New Delhi Edition experiential university immersion program.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">Global Conferences</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">New Delhi Immersion</span>
+          </div>
+        </div>
+
+        <!-- Card 9: LinkedIn Branding & Core Student Community -->
+        <div data-arena="career" onclick="openArenaModal('career')" class="arena-card glass-card rounded-3xl p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-amberGold/15 text-amberGold border border-amberGold/30">09 • BRAND &amp; CORE ARENA</span>
+              <span class="text-xs font-mono text-gray-400 group-hover:text-amberGold transition-colors">Details →</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">LinkedIn Branding &amp; Core Community</h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5">
+              High-frequency JAM 2.0 speaking clashes, Mock Press simulations, 1-on-1 CV teardowns, mock interviews, and LinkedIn personal branding sprints.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">JAM 2.0 &amp; Mock Press</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-mono text-gray-300">CV &amp; LinkedIn Audits</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4A. THE LIVE EXPERIENCE GALLERY (PHOTO & REEL SHOWCASE) -->
+    <section id="gallery" class="py-20 border-t border-white/10 bg-obsidian/70 reveal">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-amberGold">// Community Live Archive</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">The Live Experience Gallery</h2>
+            <p class="text-sm text-gray-400 mt-2 max-w-xl">
+              Real-life glimpses of our masterclasses, mock presses, debate battles, and offline networking chapters across India.
+            </p>
+          </div>
+
+          <!-- Gallery Filter Pills -->
+          <div class="flex flex-wrap gap-2" id="galleryFilters">
+            <button data-gfilter="all" class="gallery-filter active px-3.5 py-1.5 rounded-xl text-xs font-mono bg-cyanGlow text-obsidian font-bold transition-all">All Archive (6)</button>
+            <button data-gfilter="debates" class="gallery-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 hover:border-white/25 transition-all">Debates &amp; Battles</button>
+            <button data-gfilter="talks" class="gallery-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 hover:border-white/25 transition-all">Leader Talks</button>
+            <button data-gfilter="workshops" class="gallery-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 hover:border-white/25 transition-all">Workshops &amp; Meetups</button>
+          </div>
+        </div>
+
+        <!-- 6-Card Photo & Reel Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="galleryGrid">
+          <!-- Reel 1 -->
+          <div data-gcat="debates" class="gallery-card glass-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div class="relative h-52 overflow-hidden bg-surface">
+                <img
+                  src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80"
+                  onerror="this.onerror=null;this.src='https://placehold.co/900x520/0E0E1A/00F0FF?text=JAM+2.0+Speaking+Clash';"
+                  alt="JAM 2.0 Speaking Clash"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-transparent"></div>
+                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-mono text-white">Debates &amp; Battles</span>
+                <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-black/75 font-mono text-[11px] text-cyanGlow">01:05</span>
+              </div>
+              <div class="p-6 pb-4">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-cyanGlow">Pan-India Semi-Finals</span>
+                <h3 class="font-display font-bold text-xl text-white mt-1 mb-2">Reel 2: JAM 2.0 Speaking Clash</h3>
+                <p class="text-sm text-gray-400 leading-relaxed">
+                  Finalists sparring on AI ethics, founder resilience &amp; youth leadership under rapid 60-second clock pressure.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 pb-6">
+              <button onclick="openReelModal('Reel 2: JAM 2.0 Speaking Clash', 'Pan-India Semi-Finals • 01:05', 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80', 'Watch finalists from 18+ campuses tackle surprise policy and AI ethics prompts in 60 seconds without hesitation or filler words.')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-cyanGlow hover:text-obsidian border border-white/15 text-xs font-mono font-semibold text-white transition-all flex items-center justify-center gap-2">
+                <span>▶</span> Click to Play Reel
+              </button>
+            </div>
+          </div>
+
+          <!-- Reel 2 -->
+          <div data-gcat="talks" class="gallery-card glass-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div class="relative h-52 overflow-hidden bg-surface">
+                <img
+                  src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80"
+                  onerror="this.onerror=null;this.src='https://placehold.co/900x520/0E0E1A/FFB703?text=Inspire+Talk:+Agam+Agarwal';"
+                  alt="Inspire Talk: Agam Agarwal"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-transparent"></div>
+                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-mono text-white">Leader Talks</span>
+                <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-black/75 font-mono text-[11px] text-amberGold">24:30</span>
+              </div>
+              <div class="p-6 pb-4">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-amberGold">Agam Agarwal • Leadership Fireside</span>
+                <h3 class="font-display font-bold text-xl text-white mt-1 mb-2">Inspire Talk: Agam Agarwal</h3>
+                <p class="text-sm text-gray-400 leading-relaxed">
+                  Turning campus initiatives into high-ownership execution, software architecture mastery, and career clarity.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 pb-6">
+              <button onclick="openReelModal('Inspire Talk: Agam Agarwal', 'Leadership Fireside • 24:30', 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80', 'Tech Lead Agam Agarwal breaks down high-ownership engineering execution, scaling student communities, and cracking top software roles.')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-amberGold hover:text-obsidian border border-white/15 text-xs font-mono font-semibold text-white transition-all flex items-center justify-center gap-2">
+                <span>▶</span> Click to Play Reel
+              </button>
+            </div>
+          </div>
+
+          <!-- Reel 3 -->
+          <div data-gcat="talks" class="gallery-card glass-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div class="relative h-52 overflow-hidden bg-surface">
+                <img
+                  src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80"
+                  onerror="this.onerror=null;this.src='https://placehold.co/900x520/0E0E1A/7B2CBF?text=Inspire+Talk:+Rajeev+Tiwari';"
+                  alt="Inspire Talk: Rajeev Tiwari"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-transparent"></div>
+                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-mono text-white">Leader Talks</span>
+                <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-black/75 font-mono text-[11px] text-violet-300">28:10</span>
+              </div>
+              <div class="p-6 pb-4">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-violet-300">Rajeev Tiwari • Executive Playbook</span>
+                <h3 class="font-display font-bold text-xl text-white mt-1 mb-2">Inspire Talk: Rajeev Tiwari</h3>
+                <p class="text-sm text-gray-400 leading-relaxed">
+                  Boardroom storytelling, cross-functional team alignment, and leading high-stakes programs through ambiguity.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 pb-6">
+              <button onclick="openReelModal('Inspire Talk: Rajeev Tiwari', 'Executive Playbook • 28:10', 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80', 'VP-level strategic playbook on executive presence, aligning multidisciplinary squads, and turning soft skills into measurable leadership impact.')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-violetPulse hover:text-white border border-white/15 text-xs font-mono font-semibold text-white transition-all flex items-center justify-center gap-2">
+                <span>▶</span> Click to Play Reel
+              </button>
+            </div>
+          </div>
+
+          <!-- Reel 4 -->
+          <div data-gcat="talks" class="gallery-card glass-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div class="relative h-52 overflow-hidden bg-surface">
+                <img
+                  src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=900&q=80"
+                  onerror="this.onerror=null;this.src='https://placehold.co/900x520/0E0E1A/FFB703?text=Leader+Talk:+CA+%26+CFA+Elite';"
+                  alt="Leader Talk: CA & CFA Elite"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-transparent"></div>
+                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-mono text-white">Leader Talks</span>
+                <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-black/75 font-mono text-[11px] text-amberGold">31:45</span>
+              </div>
+              <div class="p-6 pb-4">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-amberGold">Finance &amp; Valuation Guild</span>
+                <h3 class="font-display font-bold text-xl text-white mt-1 mb-2">Leader Talk: CA &amp; CFA Elite</h3>
+                <p class="text-sm text-gray-400 leading-relaxed">
+                  Valuation storytelling, finance interview clarity, corporate operational rigor &amp; long-term wealth mindsets.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 pb-6">
+              <button onclick="openReelModal('Leader Talk: CA & CFA Elite', 'Finance & Valuation Guild • 31:45', 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=900&q=80', 'An open masterclass bridging financial modeling, startup valuations, and structured problem-solving for students across every stream.')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-amberGold hover:text-obsidian border border-white/15 text-xs font-mono font-semibold text-white transition-all flex items-center justify-center gap-2">
+                <span>▶</span> Click to Play Reel
+              </button>
+            </div>
+          </div>
+
+          <!-- Reel 5 -->
+          <div data-gcat="talks" class="gallery-card glass-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div class="relative h-52 overflow-hidden bg-surface">
+                <img
+                  src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=900&q=80"
+                  onerror="this.onerror=null;this.src='https://placehold.co/900x520/0E0E1A/00F0FF?text=Leader+Talk:+HR+Lead+Volvo+India';"
+                  alt="Leader Talk: HR Lead, Volvo India"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-transparent"></div>
+                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-mono text-white">Leader Talks</span>
+                <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-black/75 font-mono text-[11px] text-cyanGlow">26:20</span>
+              </div>
+              <div class="p-6 pb-4">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-cyanGlow">HR Leadership • Volvo India</span>
+                <h3 class="font-display font-bold text-xl text-white mt-1 mb-2">Leader Talk: HR Lead, Volvo India</h3>
+                <p class="text-sm text-gray-400 leading-relaxed">
+                  What global employers actually evaluate in campus interviews, group discussions, and leadership rounds.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 pb-6">
+              <button onclick="openReelModal('Leader Talk: HR Lead, Volvo India', 'HR Leadership • 26:20', 'https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=900&q=80', 'Inside recruitment psychology: how authentic communication, structured thinking, and calm composure beat memorized interview answers.')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-cyanGlow hover:text-obsidian border border-white/15 text-xs font-mono font-semibold text-white transition-all flex items-center justify-center gap-2">
+                <span>▶</span> Click to Play Reel
+              </button>
+            </div>
+          </div>
+
+          <!-- Reel 6 -->
+          <div data-gcat="workshops" class="gallery-card glass-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div class="relative h-52 overflow-hidden bg-surface">
+                <img
+                  src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80"
+                  onerror="this.onerror=null;this.src='https://placehold.co/900x520/0E0E1A/10B981?text=Connect+Circle+%26+Fluency+Mixer';"
+                  alt="Connect Circle & Fluency Mixer"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-transparent"></div>
+                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-mono text-white">Workshops &amp; Meetups</span>
+                <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-black/75 font-mono text-[11px] text-emerald-300">18:00</span>
+              </div>
+              <div class="p-6 pb-4">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-300">Mrs. Shweta Shukla &amp; Hosts</span>
+                <h3 class="font-display font-bold text-xl text-white mt-1 mb-2">Connect Circle &amp; Fluency Mixer</h3>
+                <p class="text-sm text-gray-400 leading-relaxed">
+                  Small-group weekend sessions helping new speakers shed stage hesitation and build lifelong peer circles.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 pb-6">
+              <button onclick="openReelModal('Connect Circle & Fluency Mixer', 'Workshops & Meetups • 18:00', 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80', 'Guided small-group fluency coaching led by Mrs. Shweta Shukla & hosts—designed to turn first-time speakers into confident communicators.')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-emerald-400 hover:text-obsidian border border-white/15 text-xs font-mono font-semibold text-white transition-all flex items-center justify-center gap-2">
+                <span>▶</span> Click to Play Reel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4B. ACTIVE COMPETITIONS & CHALLENGES SHOWCASE -->
+    <section id="competitions" class="py-20 border-t border-white/10 bg-surface/50 reveal">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-cyanGlow">// Live Weekly &amp; National Arenas</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Active Competitions &amp; Challenges</h2>
+          </div>
+          <p class="text-sm text-gray-400 max-w-md">
+            Step into structured weekly challenges designed to test spontaneity, empathy, and collaborative problem-solving with verified credentials.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Competition 1 -->
+          <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-cyanGlow/15 text-cyanGlow border border-cyanGlow/30">WEEKLY LIVE</span>
+                <span class="text-xs font-mono text-amberGold">Certified Winner Badge</span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-white mb-2">Impromptu Debates &amp; Stage Presence</h3>
+              <p class="text-sm text-gray-400 leading-relaxed mb-5">
+                Receive a surprise geopolitical, tech, or ethical topic on the spot and deliver a structured 2-minute persuasive argument before live peer judges.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+              <span class="text-xs font-mono text-gray-400">Format: 2-Min Solo Clash</span>
+              <button onclick="openJoinModal('Impromptu Debates & Stage Presence')" class="text-xs font-mono font-bold text-cyanGlow hover:underline">Enter Arena →</button>
+            </div>
+          </div>
+
+          <!-- Competition 2 -->
+          <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">CURATED CIRCLE</span>
+                <span class="text-xs font-mono text-emerald-300">Zero-Judgment Space</span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-white mb-2">Connect Circle Wellness Mixer</h3>
+              <p class="text-sm text-gray-400 leading-relaxed mb-5">
+                An interactive mental health, active listening, and soft-skills bonding workshop helping students unpack exam pressure, imposter syndrome, and career anxiety.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+              <span class="text-xs font-mono text-gray-400">Format: Peer Workshop</span>
+              <button onclick="openJoinModal('Connect Circle Wellness Mixer')" class="text-xs font-mono font-bold text-emerald-300 hover:underline">Reserve Spot →</button>
+            </div>
+          </div>
+
+          <!-- Competition 3 -->
+          <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-violetPulse/25 text-violet-300 border border-violet-400/30">TEAM SPRINT</span>
+                <span class="text-xs font-mono text-violet-300">Teams of 3</span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-white mb-2">Collaborative Soft Skills Casing Challenge</h3>
+              <p class="text-sm text-gray-400 leading-relaxed mb-5">
+                Form cross-campus squads of 3 to dissect real-world business turnarounds and grassroots social cases, pitching actionable 90-day roadmaps to industry mentors.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+              <span class="text-xs font-mono text-gray-400">Format: 3-Member Case Pod</span>
+              <button onclick="openJoinModal('Collaborative Soft Skills Casing Challenge')" class="text-xs font-mono font-bold text-violet-300 hover:underline">Register Squad →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4C. NATIONAL CORE COMMITTEE & MENTORS DIRECTORY -->
+    <section id="committee" class="py-20 border-t border-white/10 bg-obsidian/80 reveal">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-amberGold">// Leadership &amp; Mentorship Council</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">National Core Committee &amp; Mentors</h2>
+          </div>
+          <div class="flex flex-wrap gap-2" id="committeeFilters">
+            <button data-cfilter="all" class="comm-filter active px-3.5 py-1.5 rounded-xl text-xs font-mono bg-amberGold text-obsidian font-bold transition-all">All Council (4)</button>
+            <button data-cfilter="fluency" class="comm-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 transition-all">Fluency &amp; Coaching</button>
+            <button data-cfilter="tech" class="comm-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 transition-all">Tech &amp; Strategy</button>
+            <button data-cfilter="careers" class="comm-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 transition-all">HR &amp; Finance</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="committeeGrid">
+          <div data-ccat="fluency" class="comm-card glass-card rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-cyanGlow/15 border border-cyanGlow/40 flex items-center justify-center font-display font-bold text-cyanGlow text-lg">SS</div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-cyanGlow/10 text-cyanGlow border border-cyanGlow/30">FLUENCY LEAD</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white">Mrs. Shweta Shukla</h3>
+              <p class="text-xs font-mono text-amberGold mb-3">Lead Fluency &amp; Confidence Coach</p>
+              <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                “Clarity beats speed. When you slow down and own your pauses, every room leans in to listen.”
+              </p>
+            </div>
+            <button onclick="openJoinModal('15-Min Office Hours: Mrs. Shweta Shukla')" class="w-full py-2 rounded-xl bg-white/5 hover:bg-cyanGlow hover:text-obsidian border border-white/15 text-xs font-mono font-semibold text-white transition-all">
+              Book 15-Min Office Hours
+            </button>
+          </div>
+
+          <div data-ccat="tech" class="comm-card glass-card rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-violetPulse/25 border border-violet-400/40 flex items-center justify-center font-display font-bold text-violet-300 text-lg">AA</div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-violetPulse/20 text-violet-300 border border-violet-400/30">TECH &amp; OPS</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white">Agam Agarwal</h3>
+              <p class="text-xs font-mono text-amberGold mb-3">Engineering &amp; Systems Mentor</p>
+              <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                “Ship real products early. High-ownership builders separate themselves by solving ambiguous problems end-to-end.”
+              </p>
+            </div>
+            <button onclick="openJoinModal('15-Min Office Hours: Agam Agarwal')" class="w-full py-2 rounded-xl bg-white/5 hover:bg-violetPulse hover:text-white border border-white/15 text-xs font-mono font-semibold text-white transition-all">
+              Book 15-Min Office Hours
+            </button>
+          </div>
+
+          <div data-ccat="tech" class="comm-card glass-card rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-amberGold/15 border border-amberGold/40 flex items-center justify-center font-display font-bold text-amberGold text-lg">RT</div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-amberGold/15 text-amberGold border border-amberGold/30">EXECUTIVE</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white">Rajeev Tiwari</h3>
+              <p class="text-xs font-mono text-amberGold mb-3">VP Strategy &amp; Leadership Advisor</p>
+              <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                “Boardroom presence is built in student arenas—learn to synthesize complex data into a 3-point executive narrative.”
+              </p>
+            </div>
+            <button onclick="openJoinModal('15-Min Office Hours: Rajeev Tiwari')" class="w-full py-2 rounded-xl bg-white/5 hover:bg-amberGold hover:text-obsidian border border-white/15 text-xs font-mono font-semibold text-white transition-all">
+              Book 15-Min Office Hours
+            </button>
+          </div>
+
+          <div data-ccat="careers" class="comm-card glass-card rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center font-display font-bold text-emerald-300 text-lg">CF</div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">FINANCE &amp; HR</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white">CA, CFA &amp; HR Council</h3>
+              <p class="text-xs font-mono text-amberGold mb-3">Valuation &amp; Corporate Hiring Guild</p>
+              <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                “Recruiters hire calm communicators who understand business unit economics and collaborate without ego.”
+              </p>
+            </div>
+            <button onclick="openJoinModal('15-Min Office Hours: CA/CFA & HR Council')" class="w-full py-2 rounded-xl bg-white/5 hover:bg-emerald-400 hover:text-obsidian border border-white/15 text-xs font-mono font-semibold text-white transition-all">
+              Book 15-Min Office Hours
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PAN-INDIA CHAPTER PULSE INTERACTIVE EXPLORER -->
+    <section id="chapters" class="py-20 border-t border-white/10 bg-surface/40 reveal">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-cyanGlow">// Live Regional Network</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Pan-India Chapter Pulse</h2>
+          </div>
+          <div class="flex flex-wrap gap-2" id="regionFilters">
+            <button data-region="all" class="region-btn active px-3 py-1.5 rounded-xl text-xs font-mono bg-white text-obsidian font-bold">All Hubs (6)</button>
+            <button data-region="north" class="region-btn px-3 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10">North Hub</button>
+            <button data-region="west" class="region-btn px-3 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10">West Hub</button>
+            <button data-region="south-east" class="region-btn px-3 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10">South & East</button>
+          </div>
+        </div>
+
+        <div id="chapterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Dynamically populated by JS for clean state & RSVP toggles -->
+        </div>
+
+        <!-- College & University Partnerships (7 Campus Benefits) -->
+        <div class="mt-20 pt-14 border-t border-white/10">
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+            <div>
+              <span class="font-mono text-xs uppercase tracking-widest text-amberGold">// Campus Chapter Alliance</span>
+              <h3 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1.5">College &amp; University Partnerships: 7 Chapter Benefits</h3>
+            </div>
+            <button onclick="openJoinModal('University / Campus Chapter Partnership')" class="px-4 py-2.5 rounded-xl bg-amberGold/15 hover:bg-amberGold hover:text-obsidian border border-amberGold/40 text-amberGold font-mono text-xs font-bold transition-all self-start md:self-auto">
+              Partner Your Campus →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <span class="font-mono text-xs text-cyanGlow font-bold">01 // CAMPUS COMPETITIONS</span>
+              <h4 class="font-display font-bold text-base text-white mt-1.5 mb-1">Inter-College Arenas</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">Co-hosted debates, JAM 2.0 clashes, and case challenges with national leaderboard rankings.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <span class="font-mono text-xs text-cyanGlow font-bold">02 // R&amp;D INTEGRATION</span>
+              <h4 class="font-display font-bold text-base text-white mt-1.5 mb-1">Applied Youth Research</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">Collaborative behavioral, policy, and market research studies authored by campus fellows.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <span class="font-mono text-xs text-cyanGlow font-bold">03 // CAMPUS LIVE PROJECTS</span>
+              <h4 class="font-display font-bold text-base text-white mt-1.5 mb-1">Real Corporate Mandates</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">Direct access to mystery audits, brand activations, and field ops for student chapters.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <span class="font-mono text-xs text-cyanGlow font-bold">04 // CAMPUS INTERNSHIPS</span>
+              <h4 class="font-display font-bold text-base text-white mt-1.5 mb-1">Verified Role Pipelines</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">Priority shortlisting for operations, research, community, and startup founder-office roles.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <span class="font-mono text-xs text-amberGold font-bold">05 // GLOBAL EXPOSURE</span>
+              <h4 class="font-display font-bold text-base text-white mt-1.5 mb-1">International Delegations</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">Represent your university in monthly global youth summits and cross-border policy panels.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <span class="font-mono text-xs text-amberGold font-bold">06 // FLAGSHIP IMMERSIONS</span>
+              <h4 class="font-display font-bold text-base text-white mt-1.5 mb-1">New Delhi Edition</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">Experiential leadership residencies, policy roundtables, and CXO networking in New Delhi.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5 sm:col-span-2">
+              <span class="font-mono text-xs text-violet-300 font-bold">07 // EVOLVING CHAPTER BENEFITS</span>
+              <h4 class="font-display font-bold text-base text-white mt-1.5 mb-1">Custom Campus Playbooks &amp; Speaker Grants</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">Dedicated faculty &amp; student president support, InspireTalk guest speaker routing, and continuously expanding perks tailored to your institution’s academic calendar.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Public Speaking & Ecosystem FAQ Accordion -->
+        <div id="faq" class="mt-20 pt-14 border-t border-white/10">
+          <div class="max-w-3xl mb-8">
+            <span class="font-mono text-xs uppercase tracking-widest text-cyanGlow">// Knowledge Base</span>
+            <h3 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1.5">Frequently Asked Questions</h3>
+          </div>
+
+          <div class="space-y-3 max-w-4xl" id="faqAccordion">
+            <div class="glass-card rounded-2xl overflow-hidden">
+              <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4">
+                <span class="font-display font-bold text-sm sm:text-base text-white">How can I practice public speaking online for free on InteractUp?</span>
+                <span class="faq-icon font-mono text-cyanGlow text-lg transition-transform duration-200">+</span>
+              </button>
+              <div class="faq-answer hidden px-6 pb-5 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5 pt-3">
+                InteractUp is 100% free for learners. You can immediately practice in our browser-based <strong>60-Second Voice &amp; Confidence Lab</strong> above, join our weekly certified weekend speaking batches, participate in JAM 2.0 and impromptu debate rooms, or apply for Mrs. Shweta Shukla’s small-group fluency circles—with zero membership fees.
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+              <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4">
+                <span class="font-display font-bold text-sm sm:text-base text-white">Who is eligible to join? Is it only for engineering or Delhi students?</span>
+                <span class="faq-icon font-mono text-cyanGlow text-lg transition-transform duration-200">+</span>
+              </button>
+              <div class="faq-answer hidden px-6 pb-5 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5 pt-3">
+                Everyone globally is welcome! Our 6,000+ member community spans undergraduate and postgraduate students from <strong>Engineering, Medical, Law, Management, Commerce, Arts &amp; Sciences</strong>, as well as working professionals and early-stage startup founders across Tier-1, Tier-2, and Tier-3 cities worldwide.
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+              <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4">
+                <span class="font-display font-bold text-sm sm:text-base text-white">I get severe stage anxiety and freeze while speaking. How does InteractUp help step-by-step?</span>
+                <span class="faq-icon font-mono text-cyanGlow text-lg transition-transform duration-200">+</span>
+              </button>
+              <div class="faq-answer hidden px-6 pb-5 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5 pt-3">
+                We follow a structured 4-step confidence ladder: <strong>Step 1</strong> starts in small, zero-judgment Connect Circle mixers; <strong>Step 2</strong> builds structure using 60-second Hook–Core–CTA drills; <strong>Step 3</strong> moves you into supportive weekend fluency batches and theatre expression games; and <strong>Step 4</strong> graduates you to live MUNs, Mock Press panels, and corporate pitch rooms.
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+              <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4">
+                <span class="font-display font-bold text-sm sm:text-base text-white">How can our university or company partner with InteractUp for chapters or live audits?</span>
+                <span class="faq-icon font-mono text-cyanGlow text-lg transition-transform duration-200">+</span>
+              </button>
+              <div class="faq-answer hidden px-6 pb-5 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5 pt-3">
+                Universities can launch an official InteractUp Campus Chapter to unlock all 7 partnership benefits (live corporate projects, R&amp;D integration, internships, and New Delhi Immersion delegations). Corporates and startups can deploy our trained Pan-India student network for Mystery Audits, Fixed Asset/Stock Audits, Youth Market Research, and Campus Activations by clicking <strong>Join Nexus</strong> above.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 6. ARCHITECTURAL FOOTER -->
+  <footer class="relative z-10 border-t border-white/10 bg-obsidian py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-cyanGlow/15 border border-cyanGlow/40 flex items-center justify-center font-display font-bold text-cyanGlow">IU</div>
+        <div>
+          <p class="font-display font-bold text-white text-sm">InteractUp // NEXUS</p>
+          <p class="text-xs text-gray-500">Where Nervous Talkers Become National Leaders.</p>
+        </div>
+      </div>
+
+      <div class="text-xs font-mono text-gray-400 text-center md:text-right">
+        <p>Crafted for the <span class="text-cyanGlow">InteractUp Nexus National Hackathon</span></p>
+        <p class="text-gray-600 mt-1">Delhi • Pilani • Jaipur • Mumbai • Bengaluru • Kolkata</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ARENA DETAIL MODAL -->
+  <div id="arenaModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-cyanGlow/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <span id="modalBadge" class="text-xs font-mono uppercase px-3 py-1 rounded-full bg-cyanGlow/15 text-cyanGlow">ARENA</span>
+        <button onclick="closeArenaModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-400 hover:text-white">✕</button>
+      </div>
+      <h3 id="modalTitle" class="font-display font-bold text-2xl text-white mb-2">Arena Title</h3>
+      <p id="modalDesc" class="text-sm text-gray-300 leading-relaxed mb-5"></p>
+
+      <div class="bg-obsidian/90 rounded-2xl p-4 border border-white/10 mb-5">
+        <h4 class="text-xs font-mono uppercase text-amberGold mb-2.5">Sprint Timeline & Milestones</h4>
+        <ul id="modalTimeline" class="space-y-2 text-xs text-gray-300"></ul>
+      </div>
+
+      <div class="mb-6">
+        <h4 class="text-xs font-mono uppercase text-gray-400 mb-2">Skills Unlocked</h4>
+        <div id="modalSkills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <button id="modalRegisterBtn" class="w-full py-3 rounded-xl bg-cyanGlow text-obsidian font-bold text-sm hover:bg-cyan-300 transition-all">
+        Reserve Cohort Seat
+      </button>
+    </div>
+  </div>
+
+  <!-- QUICK JOIN MODAL -->
+  <div id="joinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-8 border border-cyanGlow/30">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-xs font-mono uppercase text-cyanGlow">// Fast-Track Onboarding</span>
+        <button onclick="closeJoinModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-400 hover:text-white">✕</button>
+      </div>
+      <h3 class="font-display font-bold text-2xl text-white mb-1">Join InteractUp Nexus</h3>
+      <p id="joinTrackLabel" class="text-xs font-mono text-amberGold mb-5">Track: Nexus National Cohort 2026</p>
+
+      <form id="joinForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-mono text-gray-400 mb-1">Full Name</label>
+          <input required type="text" placeholder="Aarav Sharma" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-cyanGlow">
+        </div>
+        <div>
+          <label class="block text-xs font-mono text-gray-400 mb-1">Campus / Institution</label>
+          <input required type="text" placeholder="BITS Pilani / DU / IIT Bombay" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-cyanGlow">
+        </div>
+        <div>
+          <label class="block text-xs font-mono text-gray-400 mb-1">Primary Goal</label>
+          <select class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-cyanGlow">
+            <option>Overcome Public Speaking Fear</option>
+            <option>Compete in National MUNs</option>
+            <option>Build LinkedIn & Career Brand</option>
+            <option>Start a Campus Chapter</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyanGlow to-cyan-400 text-obsidian font-bold text-sm hover:shadow-[0_0_25px_rgba(0,240,255,0.4)] transition-all">
+          Confirm Registration
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE (⌘K) MODAL -->
+  <div id="cmdModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-24 p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl max-w-lg w-full border border-cyanGlow/40 overflow-hidden shadow-2xl">
+      <div class="flex items-center px-4 py-3 border-b border-white/10 bg-obsidian">
+        <svg class="w-4 h-4 text-cyanGlow mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input id="cmdInput" type="text" placeholder="Jump to section or action (e.g., Voice Lab, Pilani, MUN)..." class="w-full bg-transparent text-sm text-white placeholder-gray-500 focus:outline-none">
+        <button onclick="closeCmdModal()" class="text-xs font-mono text-gray-400 px-2 py-0.5 rounded bg-white/5">ESC</button>
+      </div>
+      <div id="cmdList" class="p-2 max-h-72 overflow-y-auto divide-y divide-white/5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="px-4 py-3 rounded-2xl bg-surface border border-cyanGlow/50 shadow-[0_10px_30px_rgba(0,240,255,0.2)] flex items-center gap-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-cyanGlow animate-ping"></span>
+      <span id="toastMessage" class="text-xs sm:text-sm font-medium text-white">Action completed!</span>
+    </div>
+  </div>
+
+  <!-- REEL & SESSION PREVIEW MODAL -->
+  <div id="reelModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="glass-card rounded-3xl max-w-2xl w-full overflow-hidden border border-cyanGlow/35 shadow-2xl">
+      <div class="relative h-64 sm:h-80 bg-obsidian">
+        <img id="reelModalImg" src="" alt="Session Preview" class="w-full h-full object-cover opacity-80" />
+        <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent"></div>
+        <button onclick="closeReelModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-black/70 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white">✕</button>
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div class="w-16 h-16 rounded-full bg-cyanGlow/90 text-obsidian flex items-center justify-center shadow-[0_0_35px_rgba(0,240,255,0.6)]">
+            <span class="text-2xl ml-1">▶</span>
+          </div>
+        </div>
+        <div class="absolute bottom-4 left-6 right-6">
+          <span id="reelModalMeta" class="text-xs font-mono uppercase text-cyanGlow">LIVE ARCHIVE</span>
+          <h3 id="reelModalTitle" class="font-display font-bold text-2xl text-white mt-0.5">Session Title</h3>
+        </div>
+      </div>
+      <div class="p-6 sm:p-8">
+        <p id="reelModalDesc" class="text-sm text-gray-300 leading-relaxed mb-6"></p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button onclick="closeReelModal(); openJoinModal('Live Session & Speaker Cohort');" class="flex-1 py-3 rounded-xl bg-cyanGlow text-obsidian font-bold text-xs sm:text-sm hover:bg-cyan-300 transition-all">
+            Join Next Live Cohort →
+          </button>
+          <button onclick="closeReelModal()" class="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-gray-300">
+            Close Preview
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VERIFIED SPEAKER BADGE GENERATOR MODAL -->
+  <div id="badgeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="glass-card rounded-3xl max-w-xl w-full p-6 sm:p-8 border border-amberGold/40 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-xs font-mono uppercase text-amberGold">// Official Proof-of-Voice Credential</span>
+        <button onclick="closeBadgeModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-400 hover:text-white">✕</button>
+      </div>
+      <h3 class="font-display font-bold text-2xl text-white mb-4">Generate Your Speaker Badge</h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <input id="badgeNameInput" type="text" placeholder="Your Full Name (e.g. Aarav Sharma)" class="px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white focus:outline-none focus:border-cyanGlow">
+        <input id="badgeCampusInput" type="text" placeholder="Campus / City (e.g. BITS Pilani)" class="px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white focus:outline-none focus:border-cyanGlow">
+      </div>
+
+      <div class="rounded-2xl overflow-hidden border border-white/15 bg-obsidian mb-5">
+        <canvas id="badgeCanvas" width="800" height="420" class="w-full h-auto block"></canvas>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button type="button" onclick="downloadSpeakerBadge()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-cyanGlow to-amberGold text-obsidian font-bold text-xs sm:text-sm hover:opacity-95 transition-all">
+          ⬇ Download PNG Credential Card
+        </button>
+        <button type="button" onclick="closeBadgeModal()" class="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-gray-300">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. INTERACTIVE SPOTLIGHT HOVER ON CARDS
+    // ==========================================
+    document.addEventListener('mousemove', (e) => {
+      document.querySelectorAll('.glass-card').forEach(card => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // ==========================================
+    // 2. HERO NEURAL NODE CONSTELLATION CANVAS
+    // ==========================================
+    const canvas = document.getElementById('neuralCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [];
+    const mouse = { x: null, y: null, radius: 170 };
+
+    const cities = ['DELHI', 'PILANI', 'JAIPUR', 'MUMBAI', 'BENGALURU', 'KOLKATA'];
+
+    function resizeCanvas() {
+      width = canvas.width = canvas.offsetWidth;
+      height = canvas.height = canvas.offsetHeight;
+      initParticles();
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(Math.floor((width * height) / 14000), 85);
+      for (let i = 0; i < count; i++) {
+        const isHub = i < cities.length;
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.65,
+          vy: (Math.random() - 0.5) * 0.65,
+          radius: isHub ? 4.2 : Math.random() * 2 + 1.2,
+          color: isHub ? '#FFB703' : (i % 3 === 0 ? '#00F0FF' : '#7B2CBF'),
+          label: isHub ? cities[i] : null
+        });
+      }
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    });
+    canvas.addEventListener('mouseleave', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        // Mouse attraction/repulsion gentle energy
+        if (mouse.x !== null) {
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < mouse.radius) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - dist / mouse.radius) * 0.55})`;
+            ctx.lineWidth = 1.1;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+          }
+        }
+
+        // Connect nearby nodes
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(123, 44, 191, ${(1 - dist / 130) * 0.35})`;
+            ctx.lineWidth = 0.8;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+
+        // Draw node
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+
+        if (p.label) {
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+          ctx.fillText(p.label, p.x + 8, p.y + 3);
+        }
+      }
+      requestAnimationFrame(animateCanvas);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      animateCanvas();
+      animateCounters();
+    });
+
+    // ==========================================
+    // 3. ANIMATED IMPACT COUNTERS & SCROLL REVEAL
+    // ==========================================
+    function animateCounters() {
+      document.querySelectorAll('.counter').forEach(counter => {
+        const target = +counter.getAttribute('data-target');
+        const duration = 1600;
+        const stepTime = 20;
+        const steps = duration / stepTime;
+        const increment = target / steps;
+        let current = 0;
+
+        const timer = setInterval(() => {
+          current += increment;
+          if (current >= target) {
+            counter.innerText = target.toLocaleString();
+            clearInterval(timer);
+          } else {
+            counter.innerText = Math.floor(current).toLocaleString();
+          }
+        }, stepTime);
+      });
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('active');
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ==========================================
+    // 4. VOICE & CONFIDENCE LAB SIMULATOR
+    // ==========================================
+    const promptsDB = {
+      mun: [
+        { tag: 'UNSC EMERGENCY BRIEFING', text: '"As India\'s Youth Envoy at BRICS+, propose a 3-point digital public infrastructure treaty that balances AI innovation with student data sovereignty."' },
+        { tag: 'AIPPM FLOOR DEBATE', text: '"Defend or critique mandatory 6-month civic leadership fellowships for undergraduate students across Tier-1 and Tier-2 Indian universities."' }
+      ],
+      startup: [
+        { tag: 'SEED DEMO DAY • 60S PITCH', text: '"Pitch a vernacular AI voice-coach helping first-generation college students in Bharat crack global product interviews."' },
+        { tag: 'Y-COMBINATOR RAPID FIRE', text: '"Your campus community has 6,000 members and zero paid marketing. Explain your moat and 12-month monetization flywheel."' }
+      ],
+      policy: [
+        { tag: 'NATIONAL POLICY WAR-ROOM', text: '"Should deepfake watermarking be enforced at the hardware level before India\'s next major youth electoral cycle?"' },
+        { tag: 'GREEN TRANSITION SUMMIT', text: '"Balance rapid industrial job creation in Rajasthan & Gujarat with strict net-zero campus carbon mandates."' }
+      ],
+      crisis: [
+        { tag: 'EXECUTIVE CRISIS ROOM', text: '"Two hours before your 1,200-delegate national summit, the keynote speaker cancels and main auditorium power trips. Rally your organizing team."' },
+        { tag: 'TEAM TURNAROUND', text: '"Your hackathon team is split between two product architectures 6 hours before submission. Deliver a decisive 60-second alignment speech."' }
+      ]
+    };
+
+    let currentCategory = 'mun';
+    let currentPromptIndex = 0;
+    let timeLeft = 60;
+    let timerInterval = null;
+    let auditoriumAudioOn = false;
+    let recognition = null;
+    let capturedTranscript = '';
+    let detectedFillers = 0;
+    let latestScore = 92;
+
+    const promptTagEl = document.getElementById('promptTag');
+    const promptTextEl = document.getElementById('promptText');
+    const timerDisplayEl = document.getElementById('timerDisplay');
+    const timerStatusEl = document.getElementById('timerStatus');
+    const waveContainerEl = document.getElementById('waveContainer');
+    const startTimerBtn = document.getElementById('startTimerBtn');
+    const auditoriumToggleBtn = document.getElementById('auditoriumToggleBtn');
+
+    // Tone.js Synthesized Stage Chime & Applause Burst (Zero External URLs)
+    async function playStageCue(type) {
+      if (!auditoriumAudioOn || typeof Tone === 'undefined') return;
+      try {
+        await Tone.start();
+        if (type === 'start') {
+          const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+          synth.volume.value = -10;
+          synth.triggerAttackRelease(['C5', 'G5'], '8n');
+        } else if (type === 'finish') {
+          const noise = new Tone.NoiseSynth({
+            noise: { type: 'pink' },
+            envelope: { attack: 0.25, decay: 1.4, sustain: 0.2, release: 0.8 }
+          }).toDestination();
+          noise.volume.value = -14;
+          noise.triggerAttackRelease('1.5s');
+        }
+      } catch (err) {
+        // Ignore audio context restrictions if blocked
+      }
+    }
+
+    auditoriumToggleBtn.addEventListener('click', async () => {
+      auditoriumAudioOn = !auditoriumAudioOn;
+      auditoriumToggleBtn.textContent = auditoriumAudioOn ? '🎭 Stage Audio: ON' : '🎭 Stage Audio: OFF';
+      auditoriumToggleBtn.classList.toggle('border-cyanGlow', auditoriumAudioOn);
+      auditoriumToggleBtn.classList.toggle('text-cyanGlow', auditoriumAudioOn);
+      if (auditoriumAudioOn) {
+        await playStageCue('start');
+        showToast('Auditorium stage audio enabled!');
+      }
+    });
+
+    function startSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const micIndicator = document.getElementById('micIndicator');
+      const micStatusLabel = document.getElementById('micStatusLabel');
+      const liveTranscriptEl = document.getElementById('liveTranscript');
+
+      if (!SpeechRecognition) {
+        micIndicator.className = 'w-2 h-2 rounded-full bg-amberGold animate-pulse';
+        micStatusLabel.textContent = 'Simulated Visualizer Mode (Browser Speech API unavailable)';
+        return;
+      }
+
+      try {
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-IN';
+
+        recognition.onstart = () => {
+          micIndicator.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+          micStatusLabel.textContent = 'Mic Live • Detecting Pace & Filler Words';
+        };
+
+        recognition.onresult = (event) => {
+          let interim = '';
+          let finalChunk = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const text = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalChunk += text + ' ';
+            } else {
+              interim += text;
+            }
+          }
+          if (finalChunk) capturedTranscript += finalChunk;
+          const combined = (capturedTranscript + interim).trim();
+          liveTranscriptEl.textContent = combined || 'Listening... speak clearly into your microphone.';
+
+          const words = combined ? combined.split(/\s+/).length : 0;
+          const elapsedSec = Math.max(1, 60 - timeLeft);
+          const wpm = Math.round((words / elapsedSec) * 60);
+          const fillerMatches = combined.match(/\b(um|uh|like|basically|actually|you know)\b/gi);
+          detectedFillers = fillerMatches ? fillerMatches.length : 0;
+
+          document.getElementById('wpmStat').textContent = wpm;
+          document.getElementById('fillerStat').textContent = detectedFillers;
+        };
+
+        recognition.onerror = () => {
+          micIndicator.className = 'w-2 h-2 rounded-full bg-amberGold';
+          micStatusLabel.textContent = 'Timer Running (Mic permission skipped)';
+        };
+
+        recognition.start();
+      } catch (e) {
+        // Safe fallback
+      }
+    }
+
+    function stopSpeechRecognition() {
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+        recognition = null;
+      }
+      document.getElementById('micIndicator').className = 'w-2 h-2 rounded-full bg-gray-500';
+    }
+
+    function updatePromptDisplay() {
+      const list = promptsDB[currentCategory];
+      const item = list[currentPromptIndex % list.length];
+      promptTagEl.textContent = item.tag;
+      promptTextEl.textContent = item.text;
+    }
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.className = 'cat-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 transition-all';
+        });
+        btn.className = 'cat-btn active px-3 py-2.5 rounded-xl text-xs font-semibold border border-cyanGlow bg-cyanGlow/15 text-cyanGlow transition-all';
+        currentCategory = btn.dataset.cat;
+        currentPromptIndex = 0;
+        updatePromptDisplay();
+      });
+    });
+
+    document.getElementById('newPromptBtn').addEventListener('click', () => {
+      currentPromptIndex++;
+      updatePromptDisplay();
+      showToast('New simulation prompt loaded!');
+    });
+
+    startTimerBtn.addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        stopSpeechRecognition();
+        startTimerBtn.textContent = 'Resume';
+        timerStatusEl.textContent = 'Paused';
+        waveContainerEl.classList.add('wave-paused');
+        return;
+      }
+
+      if (timeLeft <= 0) timeLeft = 60;
+      startTimerBtn.textContent = 'Pause';
+      timerStatusEl.textContent = 'Live Mic Simulation Active...';
+      waveContainerEl.classList.remove('wave-paused');
+      playStageCue('start');
+      startSpeechRecognition();
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplayEl.textContent = `${timeLeft}s`;
+        if (timeLeft <= 10) timerDisplayEl.classList.add('text-amberGold');
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          stopSpeechRecognition();
+          playStageCue('finish');
+          addConfidenceXp(50, 'Completed 60s Voice Lab sprint (+50 XP)!');
+          startTimerBtn.textContent = 'Start 60s + Mic';
+          timerStatusEl.textContent = 'Time Complete! Generate your scorecard →';
+          waveContainerEl.classList.add('wave-paused');
+        }
+      }, 1000);
+    });
+
+    document.getElementById('resetTimerBtn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      stopSpeechRecognition();
+      capturedTranscript = '';
+      detectedFillers = 0;
+      timeLeft = 60;
+      timerDisplayEl.textContent = '60s';
+      document.getElementById('wpmStat').textContent = '0';
+      document.getElementById('fillerStat').textContent = '0';
+      document.getElementById('liveTranscript').textContent = 'Click "Start 60s + Mic" to transcribe your speech live and detect filler words ("um", "uh", "like", "basically").';
+      timerDisplayEl.classList.remove('text-amberGold');
+      startTimerBtn.textContent = 'Start 60s + Mic';
+      timerStatusEl.textContent = 'Ready to Speak';
+      waveContainerEl.classList.add('wave-paused');
+    });
+
+    document.getElementById('evaluateBtn').addEventListener('click', () => {
+      const hook = document.getElementById('noteHook').value.trim();
+      const core = document.getElementById('noteCore').value.trim();
+      const cta = document.getElementById('noteCta').value.trim();
+
+      let score = 68;
+      if (hook.length > 8) score += 10;
+      if (core.length > 15) score += 12;
+      if (cta.length > 6) score += 8;
+      if (timeLeft < 60) score = Math.min(99, score + 2);
+      if (detectedFillers > 3) score = Math.max(60, score - (detectedFillers * 2));
+      latestScore = score;
+
+      const feedbackCard = document.getElementById('feedbackCard');
+      document.getElementById('readinessScore').textContent = `${score}/100`;
+
+      let advice = '';
+      if (score >= 92) {
+        advice = `Executive-ready structure! Your hook anchors attention immediately, your core pillars carry weight, and you kept filler words low (${detectedFillers} detected).`;
+      } else if (score >= 80) {
+        advice = `Strong foundation (${detectedFillers} filler words detected). Sharpen your final 10-second Call to Action with an action verb to leave judges with an unforgettable takeaway.`;
+      } else {
+        advice = `Good start! Fill in all three blueprint blocks (Hook, Core Argument, CTA) and pause silently instead of saying "um/like" (${detectedFillers} detected).`;
+      }
+
+      document.getElementById('readinessFeedback').textContent = advice;
+      feedbackCard.classList.remove('hidden');
+      addConfidenceXp(25, `Readiness Score: ${score}/100 (+25 XP)`);
+    });
+
+    // ==========================================
+    // 5. THE 4 ARENAS FILTER & MODAL
+    // ==========================================
+    const arenaDetails = {
+      fluency: {
+        badge: 'ECOSYSTEM 01 • FLUENCY & SPEAKING',
+        title: 'Fluency & Weekend Sessions',
+        desc: 'Structured weekend cohorts engineered to take hesitant speakers from shaky introductions to commanding keynote delivery.',
+        timeline: [
+          'Week 1: Vocal Clarity, Pacing & Eliminating Filler Words',
+          'Week 2: Mrs. Shweta Shukla’s Small-Group Fluency & Rebuttal Drills',
+          'Week 3: Certified Weekend Debate Showcase & Feedback Dossier'
+        ],
+        skills: ['Vocal Projection', 'Impromptu Structuring', 'Active Listening', 'Certified Fluency']
+      },
+      audits: {
+        badge: 'ECOSYSTEM 02 • LIVE PROJECTS & AUDITS',
+        title: 'Live Projects & Corporate Audits',
+        desc: 'Real-world field execution across Delhi NCR, Mumbai, Bengaluru, Pune, Kolkata, and Tier-2/3 hubs for leading enterprises.',
+        timeline: [
+          'Phase 1: Auditor Briefing, SOP Certification & Compliance Checklist',
+          'Phase 2: On-Ground Mystery Audits, Stock & Fixed Asset Verification',
+          'Phase 3: Youth Market Research Synthesis & Corporate Experience Letter'
+        ],
+        skills: ['Mystery Audits', 'Fixed Asset & Stock Audits', 'Market Research', 'Campus Activations']
+      },
+      mindnutrients: {
+        badge: 'ECOSYSTEM 03 • INVITE-ONLY PEER LAB',
+        title: 'Mind Nutrients',
+        desc: 'High-density, invite-only roundtable sessions dissecting startup valuations, frontier AI tools, and practical business strategy.',
+        timeline: [
+          'Module 1: Financial Valuations & Unit Economics Teardowns',
+          'Module 2: Practical AI Workflows & Emerging Tech Intelligence',
+          'Module 3: Founder Strategy & Case Synthesis'
+        ],
+        skills: ['Financial Valuations', 'Applied AI Updates', 'Business Strategy', 'Peer Intelligence']
+      },
+      inspiretalk: {
+        badge: 'ECOSYSTEM 04 • EXECUTIVE MASTERCLASSES',
+        title: 'InspireTalk Leadership & Masterclasses',
+        desc: 'Unfiltered mentorship sessions with engineering tech leads, corporate VPs, startup founders, CA/CFA elites, and HR leads like Volvo India.',
+        timeline: [
+          'Part 1: Industry Blueprint & Leadership Journey Fireside',
+          'Part 2: Hiring Reality Check with HR & Domain Heads',
+          'Part 3: Live 1-on-1 Q&A and Portfolio Positioning'
+        ],
+        skills: ['CXO Mentorship', 'Hiring Insights', 'Domain Roadmaps', 'Executive Networking']
+      },
+      theatre: {
+        badge: 'ECOSYSTEM 05 • STAGE EXPRESSION',
+        title: 'Theatre Group & Stage Expression',
+        desc: 'Use theatrical techniques, body language mastery, and scriptwriting to turn dry speeches into unforgettable human stories.',
+        timeline: [
+          'Session 1: Body Language, Stage Presence & Breathing Control',
+          'Session 2: Narrative Arcs, Scriptwriting & Improv Theatre',
+          'Session 3: Live Stage Showcase & Dramatic Monologues'
+        ],
+        skills: ['Stage Acting', 'Storytelling', 'Scriptwriting', 'Emotional Resonance']
+      },
+      social: {
+        badge: 'ECOSYSTEM 07 • WELLNESS & SOCIAL IMPACT',
+        title: 'Connect Circle & InteractUp Social',
+        desc: 'Balancing inner resilience with outer impact through peer mental-wellness mixers and grassroots school & community welfare drives.',
+        timeline: [
+          'Track A: Bi-Weekly Connect Circle Mental Wellness & Empathy Mixers',
+          'Track B: Grassroots School Literacy & Public Speaking Workshops',
+          'Track C: Pan-India Youth Social Impact Campaigns'
+        ],
+        skills: ['Emotional Intelligence', 'Peer Support', 'Community Leadership', 'Grassroots Execution']
+      },
+      diplomacy: {
+        badge: 'ECOSYSTEM 08 • DIPLOMACY & GLOBAL IMMERSION',
+        title: 'BRICS+, International & University Immersion',
+        desc: 'Master coalition building, foreign policy drafting, monthly global youth conferences, and the flagship New Delhi Edition immersion.',
+        timeline: [
+          'Week 1: Rules of Procedure & Position Paper Architecture',
+          'Week 2: Live Moderation, Crisis Updates & Global Youth Panels',
+          'Week 3: New Delhi Edition Experiential Immersion & Best Delegate Awards'
+        ],
+        skills: ['Geopolitics', 'Crisis Negotiation', 'Global Conferences', 'New Delhi Immersion']
+      },
+      career: {
+        badge: 'ECOSYSTEM 09 • CAREER & LINKEDIN BRANDING',
+        title: 'LinkedIn Branding & Core Student Community',
+        desc: 'Transform silent resumes into magnetic digital portfolios through JAM 2.0 clashes, Mock Press simulations, and recruiter panels.',
+        timeline: [
+          'Day 1–3: LinkedIn Profile Positioning & Proof-of-Work Storytelling',
+          'Day 4–7: JAM 2.0 Clashes, Mock Press & Recruiter Interview Panels',
+          'Day 8–10: Live CV Teardown & Referral Readiness'
+        ],
+        skills: ['LinkedIn Growth', 'JAM 2.0 & Mock Press', 'STAR Storytelling', 'CV Architecture']
+      },
+      innovation: {
+        badge: 'ECOSYSTEM 06 • INNOVATION & STARTUPS',
+        title: 'Blueprint Syndicate & Start-Up Group',
+        desc: 'Turn bold ideas into deployed digital prototypes. Compete in multidisciplinary teams with VC pathways and investor pitch arenas.',
+        timeline: [
+          'Hour 0–12: Business Model Design & UX Wireframing',
+          'Hour 12–36: Full-Stack Rapid Prototyping & Global User Testing',
+          'Hour 36–48: Live Demo Day Pitch to Founders & VCs'
+        ],
+        skills: ['Business Model Design', 'Rapid Prototyping', 'VC Pathways', 'Investor Pitching']
+      },
+      chapters: {
+        badge: 'ECOSYSTEM 10 • CAMPUS CHAPTERS',
+        title: 'Leadership Fellowships & Peer Circles',
+        desc: 'Launch an official InteractUp chapter on your campus. Run weekly confidence circles, host inter-college summits, and lead national teams.',
+        timeline: [
+          'Month 1: Founding Team Onboarding & Campus Launch Event',
+          'Month 2: Weekly 60-Second Voice Lab Peer Circles',
+          'Month 3: Inter-Campus Championship & National Conclave'
+        ],
+        skills: ['Community Building', 'Event Operations', 'Team Leadership', 'Campus Partnerships']
+      }
+    };
+
+    document.querySelectorAll('.arena-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.arena-filter').forEach(b => {
+          b.className = 'arena-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 hover:border-white/25 transition-all';
+        });
+        btn.className = 'arena-filter active px-3.5 py-1.5 rounded-xl text-xs font-mono bg-cyanGlow text-obsidian font-bold transition-all';
+
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.arena-card').forEach(card => {
+          if (filter === 'all' || card.dataset.arena === filter) {
+            card.style.display = 'block';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    function openArenaModal(key) {
+      const data = arenaDetails[key];
+      document.getElementById('modalBadge').textContent = data.badge;
+      document.getElementById('modalTitle').textContent = data.title;
+      document.getElementById('modalDesc').textContent = data.desc;
+
+      const timelineEl = document.getElementById('modalTimeline');
+      timelineEl.innerHTML = data.timeline.map(item => `<li class="flex items-start gap-2"><span class="text-cyanGlow">▸</span><span>${item}</span></li>`).join('');
+
+      const skillsEl = document.getElementById('modalSkills');
+      skillsEl.innerHTML = data.skills.map(s => `<span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-mono text-cyanGlow">${s}</span>`).join('');
+
+      document.getElementById('modalRegisterBtn').onclick = () => {
+        closeArenaModal();
+        openJoinModal(data.title);
+      };
+
+      const modal = document.getElementById('arenaModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeArenaModal() {
+      const modal = document.getElementById('arenaModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==========================================
+    // 6. PAN-INDIA CHAPTER PULSE & RSVP TOGGLE
+    // ==========================================
+    const chaptersData = [
+      { id: 'pilani', city: 'Pilani Hub', campus: 'BITS Pilani & Rajasthan Circuit', region: 'north', event: 'Nexus Hackathon & Tech Policy Conclave', date: 'Dec 14 • 5:00 PM IST', seats: 14, rsvped: false },
+      { id: 'delhi', city: 'Delhi NCR Hub', campus: 'DU North Campus & IIT Delhi', region: 'north', event: 'All-India Youth Parliament Simulation', date: 'Dec 18 • 11:00 AM IST', seats: 9, rsvped: false },
+      { id: 'jaipur', city: 'Jaipur Hub', campus: 'MNIT & Manipal University Jaipur', region: 'north', event: 'Public Speaking Zero-to-One Bootcamp', date: 'Dec 21 • 4:00 PM IST', seats: 22, rsvped: false },
+      { id: 'mumbai', city: 'Mumbai Hub', campus: 'IIT Bombay & NMIMS Chapter', region: 'west', event: 'Startup Pitch & LinkedIn Brand Sprint', date: 'Dec 23 • 6:00 PM IST', seats: 11, rsvped: false },
+      { id: 'bengaluru', city: 'Bengaluru Hub', campus: 'IISc, RVCE & PES Chapters', region: 'south-east', event: 'AI Governance & BRICS+ Crisis Committee', date: 'Dec 27 • 3:00 PM IST', seats: 7, rsvped: false },
+      { id: 'kolkata', city: 'Kolkata Hub', campus: 'Jadavpur & St. Xavier’s Circle', region: 'south-east', event: 'Eastern Regional Diplomacy Summit', date: 'Dec 29 • 2:00 PM IST', seats: 18, rsvped: false }
+    ];
+
+    let activeRegion = 'all';
+
+    function renderChapters() {
+      const grid = document.getElementById('chapterGrid');
+      const filtered = activeRegion === 'all' ? chaptersData : chaptersData.filter(c => c.region === activeRegion);
+
+      grid.innerHTML = filtered.map(ch => `
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-display font-bold text-lg text-white">${ch.city}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono ${ch.seats <= 10 ? 'bg-amberGold/15 text-amberGold border border-amberGold/30' : 'bg-cyanGlow/10 text-cyanGlow border border-cyanGlow/30'}">
+                ${ch.seats} seats left
+              </span>
+            </div>
+            <p class="text-xs font-mono text-gray-400 mb-3">${ch.campus}</p>
+            <div class="p-3.5 rounded-xl bg-obsidian/90 border border-white/10 mb-5">
+              <p class="text-sm font-semibold text-white mb-1">${ch.event}</p>
+              <p class="text-xs font-mono text-violet-300">${ch.date}</p>
+            </div>
+          </div>
+
+          <button onclick="toggleRsvp('${ch.id}')" class="w-full py-2.5 rounded-xl font-semibold text-xs transition-all ${
+            ch.rsvped
+              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+              : 'bg-white/5 hover:bg-cyanGlow hover:text-obsidian text-white border border-white/15'
+          }">
+            ${ch.rsvped ? '✓ Seat Reserved (Click to Cancel)' : 'Instant RSVP →'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleRsvp(id) {
+      const ch = chaptersData.find(c => c.id === id);
+      if (!ch) return;
+      ch.rsvped = !ch.rsvped;
+      ch.seats += ch.rsvped ? -1 : 1;
+      renderChapters();
+      if (ch.rsvped) {
+        addConfidenceXp(20, `RSVP confirmed for ${ch.city} (+20 XP)!`);
+      } else {
+        showToast(`RSVP cancelled for ${ch.city}.`);
+      }
+    }
+
+    document.querySelectorAll('.region-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.region-btn').forEach(b => {
+          b.className = 'region-btn px-3 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10';
+        });
+        btn.className = 'region-btn active px-3 py-1.5 rounded-xl text-xs font-mono bg-white text-obsidian font-bold';
+        activeRegion = btn.dataset.region;
+        renderChapters();
+      });
+    });
+
+    renderChapters();
+
+    // ==========================================
+    // 7. JOIN MODAL, CMD+K PALETTE & TOASTS
+    // ==========================================
+    function openJoinModal(track) {
+      document.getElementById('joinTrackLabel').textContent = `Track: ${track}`;
+      const m = document.getElementById('joinModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeJoinModal() {
+      const m = document.getElementById('joinModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    document.getElementById('joinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      closeJoinModal();
+      showToast('Welcome to InteractUp Nexus! Check your inbox for cohort credentials.');
+    });
+
+    // Command Palette Items
+    const cmdActions = [
+      { label: 'Launch 60s Voice & Confidence Lab', hint: '#voice-lab', action: () => location.hash = '#voice-lab' },
+      { label: 'Explore The 4 InteractUp Arenas', hint: '#arenas', action: () => location.hash = '#arenas' },
+      { label: 'Inspect MUN Diplomacy Blueprint', hint: 'Modal', action: () => openArenaModal('diplomacy') },
+      { label: 'Inspect Career & LinkedIn Launchpad', hint: 'Modal', action: () => openArenaModal('career') },
+      { label: 'View Pilani & Pan-India Chapter Pulse', hint: '#chapters', action: () => location.hash = '#chapters' },
+      { label: 'Register for Nexus National Cohort', hint: 'Join', action: () => openJoinModal('Nexus National Cohort 2026') }
+    ];
+
+    function renderCmdList(query = '') {
+      const listEl = document.getElementById('cmdList');
+      const filtered = cmdActions.filter(a => a.label.toLowerCase().includes(query.toLowerCase()));
+      listEl.innerHTML = filtered.map((item, idx) => `
+        <button data-idx="${idx}" class="cmd-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-cyanGlow/15 flex items-center justify-between text-xs sm:text-sm text-gray-200 transition-colors">
+          <span>${item.label}</span>
+          <span class="font-mono text-[11px] text-cyanGlow">${item.hint}</span>
+        </button>
+      `).join('');
+
+      listEl.querySelectorAll('.cmd-item').forEach((btn, i) => {
+        btn.onclick = () => {
+          closeCmdModal();
+          filtered[i].action();
+        };
+      });
+    }
+
+    function openCmdModal() {
+      const m = document.getElementById('cmdModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      const input = document.getElementById('cmdInput');
+      input.value = '';
+      renderCmdList();
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeCmdModal() {
+      const m = document.getElementById('cmdModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    document.getElementById('openCmdBtn').addEventListener('click', openCmdModal);
+    document.getElementById('cmdInput').addEventListener('input', (e) => renderCmdList(e.target.value));
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCmdModal();
+      } else if (e.key === 'Escape') {
+        closeCmdModal();
+        closeArenaModal();
+        closeJoinModal();
+        closeReelModal();
+      }
+    });
+
+    // Gallery Filter & Reel Modal Controls
+    document.querySelectorAll('.gallery-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.gallery-filter').forEach(b => {
+          b.className = 'gallery-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 hover:border-white/25 transition-all';
+        });
+        btn.className = 'gallery-filter active px-3.5 py-1.5 rounded-xl text-xs font-mono bg-cyanGlow text-obsidian font-bold transition-all';
+
+        const filter = btn.dataset.gfilter;
+        document.querySelectorAll('.gallery-card').forEach(card => {
+          card.style.display = (filter === 'all' || card.dataset.gcat === filter) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    function openReelModal(title, meta, imgUrl, desc) {
+      document.getElementById('reelModalTitle').textContent = title;
+      document.getElementById('reelModalMeta').textContent = meta;
+      document.getElementById('reelModalImg').src = imgUrl;
+      document.getElementById('reelModalDesc').textContent = desc;
+      const modal = document.getElementById('reelModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReelModal() {
+      const modal = document.getElementById('reelModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Toast Helper
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    }
+
+    // FAQ Accordion Toggle
+    function toggleFaq(btn) {
+      const answer = btn.nextElementSibling;
+      const icon = btn.querySelector('.faq-icon');
+      const isHidden = answer.classList.contains('hidden');
+      answer.classList.toggle('hidden');
+      icon.textContent = isHidden ? '−' : '+';
+    }
+
+    // ==========================================
+    // 8. GAMIFIED XP TRACKER, CIRCLE MATCHER & BADGE CANVAS
+    // ==========================================
+    let userXp = parseInt(localStorage.getItem('iu_nexus_xp') || '100', 10);
+    let userStreak = parseInt(localStorage.getItem('iu_nexus_streak') || '1', 10);
+
+    function syncXpUi() {
+      const xpEl = document.getElementById('xpCount');
+      const streakEl = document.getElementById('streakCount');
+      if (xpEl) xpEl.textContent = `${userXp} XP`;
+      if (streakEl) streakEl.textContent = `${userStreak}d`;
+    }
+
+    function addConfidenceXp(points, message) {
+      userXp += points;
+      localStorage.setItem('iu_nexus_xp', String(userXp));
+      localStorage.setItem('iu_nexus_streak', String(userStreak));
+      syncXpUi();
+      if (message) showToast(message);
+    }
+    syncXpUi();
+
+    // Committee Filter
+    document.querySelectorAll('.comm-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.comm-filter').forEach(b => {
+          b.className = 'comm-filter px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-gray-300 border border-white/10 transition-all';
+        });
+        btn.className = 'comm-filter active px-3.5 py-1.5 rounded-xl text-xs font-mono bg-amberGold text-obsidian font-bold transition-all';
+        const f = btn.dataset.cfilter;
+        document.querySelectorAll('.comm-card').forEach(card => {
+          card.style.display = (f === 'all' || card.dataset.ccat === f) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    // Circle Matcher Quiz Logic
+    const quizState = { q1: 'speaking', q2: 'beginner', q3: 'circles' };
+    [['quizQ1', 'q1', 'border-cyanGlow bg-cyanGlow/15 text-cyanGlow'],
+     ['quizQ2', 'q2', 'border-violet-400 bg-violetPulse/25 text-violet-200'],
+     ['quizQ3', 'q3', 'border-amberGold bg-amberGold/15 text-amberGold']].forEach(([id, key, activeCls]) => {
+      const container = document.getElementById(id);
+      if (!container) return;
+      container.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('.quiz-opt').forEach(b => {
+            b.className = 'quiz-opt px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 text-left transition-all';
+          });
+          btn.className = `quiz-opt active px-3.5 py-2.5 rounded-xl text-xs font-semibold border ${activeCls} text-left transition-all`;
+          quizState[key] = btn.dataset.val;
+        });
+      });
+    });
+
+    const squadProfiles = {
+      speaking: {
+        badge: 'MATCHED POD • FLUENCY & STAGE',
+        title: 'Mrs. Shweta Shukla’s Fluency & Connect Circle',
+        desc: 'A supportive, zero-judgment small-group pod built to dissolve stage anxiety through guided 60-second prompts, peer encouragement, and weekend fluency sprints.',
+        roadmap: [
+          'Day 1–2: Complete two 60s Voice Lab drills with <3 filler words',
+          'Day 3–5: Join Thursday Connect Circle Wellness & Intro Mixer',
+          'Day 6–7: Deliver your first 2-minute weekend fluency spotlight'
+        ]
+      },
+      career: {
+        badge: 'MATCHED POD • AUDITS, AI & FINANCE',
+        title: 'Mind Nutrients & Pan-India Live Audits Guild',
+        desc: 'Execute real corporate Mystery & Stock Audits across Indian cities while mastering financial valuations, AI tools, and CV storytelling with CA/CFA mentors.',
+        roadmap: [
+          'Day 1–2: Complete Auditor SOP & LinkedIn Profile Positioning sprint',
+          'Day 3–5: Attend invite-only Mind Nutrients AI & Valuation roundtable',
+          'Day 6–7: Apply for your city’s active Corporate Live Audit cohort'
+        ]
+      },
+      startup: {
+        badge: 'MATCHED POD • VENTURE & DIPLOMACY',
+        title: 'Blueprint Syndicate & BRICS+ Diplomacy Arena',
+        desc: 'Validate zero-to-one startup prototypes with 6,000+ youth early adopters and sharpen high-stakes negotiation inside international policy committees.',
+        roadmap: [
+          'Day 1–2: Pitch a 60s startup or policy brief in the Voice Lab',
+          'Day 3–5: Form a 3-member squad for the Soft Skills Casing Challenge',
+          'Day 6–7: Enter weekend JAM 2.0 & Startup Demo Pitch screening'
+        ]
+      }
+    };
+
+    document.getElementById('matchSquadBtn').addEventListener('click', () => {
+      const profile = squadProfiles[quizState.q1] || squadProfiles.speaking;
+      document.getElementById('matchBadge').textContent = profile.badge;
+      document.getElementById('matchTitle').textContent = profile.title;
+      document.getElementById('matchDesc').textContent = profile.desc;
+      document.getElementById('matchRoadmap').innerHTML = profile.roadmap.map(r => `<li>▸ ${r}</li>`).join('');
+      document.getElementById('matchJoinBtn').onclick = () => openJoinModal(profile.title);
+      addConfidenceXp(30, 'Squad matched! Personalized 7-day roadmap unlocked (+30 XP).');
+    });
+
+    // Verified Speaker Badge Canvas Renderer & PNG Download
+    function drawSpeakerBadge() {
+      const c = document.getElementById('badgeCanvas');
+      if (!c) return;
+      const bctx = c.getContext('2d');
+      const name = (document.getElementById('badgeNameInput').value.trim() || 'NEXUS DELEGATE').toUpperCase();
+      const campus = document.getElementById('badgeCampusInput').value.trim() || 'Pan-India Youth Ecosystem';
+
+      // Dark futuristic gradient card
+      const grad = bctx.createLinearGradient(0, 0, 800, 420);
+      grad.addColorStop(0, '#07070D');
+      grad.addColorStop(0.55, '#111124');
+      grad.addColorStop(1, '#1B1035');
+      bctx.fillStyle = grad;
+      bctx.fillRect(0, 0, 800, 420);
+
+      // Neon border
+      bctx.strokeStyle = '#00F0FF';
+      bctx.lineWidth = 3;
+      bctx.strokeRect(18, 18, 764, 384);
+
+      // Top metadata
+      bctx.fillStyle = '#00F0FF';
+      bctx.font = 'bold 16px monospace';
+      bctx.fillText('INTERACTUP // NEXUS — VERIFIED SPEAKER CREDENTIAL', 44, 62);
+
+      bctx.fillStyle = '#FFB703';
+      bctx.font = 'bold 14px monospace';
+      bctx.fillText(`CONFIDENCE XP: ${userXp}  •  STREAK: ${userStreak}D`, 44, 90);
+
+      // Participant Name
+      bctx.fillStyle = '#FFFFFF';
+      bctx.font = 'bold 40px sans-serif';
+      bctx.fillText(name.slice(0, 26), 44, 185);
+
+      bctx.fillStyle = '#9CA3AF';
+      bctx.font = '20px sans-serif';
+      bctx.fillText(campus.slice(0, 42), 44, 222);
+
+      // Readiness Score Pill
+      bctx.fillStyle = 'rgba(0, 240, 255, 0.14)';
+      bctx.fillRect(44, 265, 310, 92);
+      bctx.strokeStyle = 'rgba(0, 240, 255, 0.5)';
+      bctx.lineWidth = 1.5;
+      bctx.strokeRect(44, 265, 310, 92);
+
+      bctx.fillStyle = '#9CA3AF';
+      bctx.font = 'bold 13px monospace';
+      bctx.fillText('60S VOICE LAB READINESS INDEX', 62, 294);
+
+      bctx.fillStyle = '#00F0FF';
+      bctx.font = 'bold 38px sans-serif';
+      bctx.fillText(`${latestScore} / 100`, 62, 338);
+
+      // Right verification seal
+      bctx.fillStyle = '#FFB703';
+      bctx.font = 'bold 14px monospace';
+      bctx.fillText('VERIFIED BY NEXUS LABS', 530, 315);
+      bctx.fillStyle = '#6B7280';
+      bctx.font = '13px monospace';
+      bctx.fillText('interactup.in • 2026', 530, 340);
+    }
+
+    function openBadgeModal() {
+      const m = document.getElementById('badgeModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      drawSpeakerBadge();
+    }
+
+    function closeBadgeModal() {
+      const m = document.getElementById('badgeModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    document.getElementById('badgeNameInput').addEventListener('input', drawSpeakerBadge);
+    document.getElementById('badgeCampusInput').addEventListener('input', drawSpeakerBadge);
+
+    function downloadSpeakerBadge() {
+      drawSpeakerBadge();
+      const link = document.createElement('a');
+      link.download = 'InteractUp-Nexus-Speaker-Badge.png';
+      link.href = document.getElementById('badgeCanvas').toDataURL('image/png');
+      link.click();
+      addConfidenceXp(25, 'Verified Speaker Badge downloaded (+25 XP)!');
+    }
+  </script>
+</body>
+</html>
